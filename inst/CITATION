@@ -1,4 +1,20 @@
 bibentry(
+  bibtype = "Article",
+  title = "gpbiometrics: An R Package for Reproducible Analysis and Reporting of Gazepoint Biometrics Exports",
+  author = person(
+    given = "Stefanos",
+    family = "Balaskas"
+  ),
+  journal = "Signals",
+  year = "2026",
+  volume = "7",
+  number = "5",
+  pages = "86",
+  doi = "10.3390/signals7050086",
+  url = "https://doi.org/10.3390/signals7050086"
+)
+
+bibentry(
   bibtype = "Manual",
   title = "gpbiometrics: Process and Report Gazepoint Biometrics Data",
   author = person(
@@ -7,7 +23,7 @@ bibentry(
     email = "s.balaskas@ac.upatras.gr"
   ),
   year = "2026",
-  note = "R package version 0.1.0",
+  note = "R package version 2.1.0",
   doi = "10.5281/zenodo.20836725",
   url = "https://github.com/stefanosbalaskas/gpbiometrics"
 )

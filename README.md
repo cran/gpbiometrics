@@ -1,57 +1,59 @@
+# gpbiometrics <img src="man/figures/logo.png" align="right" height="139" alt="gpbiometrics logo" />
 
-# gpbiometrics
+[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/stefanosbalaskas/gpbiometrics/releases/tag/v2.1.0)
+[![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/grand-total/gpbiometrics?color=blue)](https://r-pkg.org/pkg/gpbiometrics)
+[![DOI](https://img.shields.io/badge/DOI-Zenodo-blue.svg)](https://doi.org/10.5281/zenodo.20836724)
+[![Paper](https://img.shields.io/badge/paper-10.3390%2Fsignals7050086-blue.svg)](https://doi.org/10.3390/signals7050086)
 
-[![R-CMD-check](https://github.com/stefanosbalaskas/gpbiometrics/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/stefanosbalaskas/gpbiometrics/actions/workflows/R-CMD-check.yaml)
-[![DOI](https://zenodo.org/badge/1279519183.svg)](https://doi.org/10.5281/zenodo.20836724)
+`gpbiometrics` provides reproducible Gazepoint-native infrastructure for importing, validating, quality-checking, preprocessing, synchronising, summarising, modelling, plotting, and reporting physiological and eye-tracking exports. It covers EDA/GSR/SCR, PPG, HR, IBI/HRV, pupil, gaze, fixations, AOIs, TTL/event timing, multimodal alignment, interoperability, reporting, and privacy-safe validation.
 
-`gpbiometrics` provides reproducible tools for importing, checking,
-preprocessing, summarising, modelling, and reporting Gazepoint
-Biometrics and Gazepoint GP3 biometric exports. It is designed for
-researchers working with electrodermal activity, pulse/heart-rate
-channels, interbeat intervals, TTL markers, stimulus/event timing, and
-multimodal Gazepoint workflows.
+**Current GitHub release:** **2.1.0** (`v2.1.0`, 20 September 2026) · **CRAN:** 0.1.0 (verified October 2026)
 
-The package focuses on transparent preprocessing, quality control,
-analysis-ready tables, reporting outputs, and conservative physiological
-interpretation. It does not infer emotion, stress, cognition,
-preference, health status, or diagnosis directly from biometric signals.
+[Website](https://stefanosbalaskas.github.io/gpbiometrics/) · [Reference](https://stefanosbalaskas.github.io/gpbiometrics/reference/index.html) · [Articles](https://stefanosbalaskas.github.io/gpbiometrics/articles/index.html) · [Release](https://github.com/stefanosbalaskas/gpbiometrics/releases/tag/v2.1.0) · [Signals paper](https://doi.org/10.3390/signals7050086)
 
-## When to use gpbiometrics
+## What gpbiometrics provides
 
-Use `gpbiometrics` when you need to:
+- Gazepoint biometric, gaze, pupil, fixation, AOI, EDA/GSR/SCR, PPG, HR, IBI, and HRV workflows;
+- explicit schema, sampling, missingness, timebase, TTL, synchronization, and quality audits;
+- event-locked, AOI-linked, trial-level, and model-ready summaries;
+- HeartPy-style, pyHRV-style, BioSPPy-style, and PsPM-style Gazepoint-native workflows without claiming exact external-toolbox equivalence;
+- MNE/EEG/LSL, BIDS, eyetrackingR, PupillometryR, gazeR, BioSPPy, pyHRV, and gp3tools interoperability helpers;
+- reproducibility manifests, reporting bundles, reviewer-facing audits, release-readiness checks, and privacy-safe real-data smoke testing.
 
-- import Gazepoint biometric exports from a file or folder;
-- inspect signal availability, missingness, time ordering, and TTL
-  markers;
-- prepare EDA/GSR, SCR, HR, IBI, HRV, PPG, pupil, and multimodal
-  features;
-- align biometric signals with experimental windows or TTL events;
-- create model-ready tables for GLM, mixed-model, or Bayesian workflows;
-- export reproducible report bundles and readiness summaries;
-- run optional advanced signal-processing and interoperability checks.
+## September 2026 measurement-accountability additions
+
+The published GitHub 2.1.0 release added four conservative diagnostics motivated by the September 2026 methods-surveillance tranche:
+
+- `compare_hrv_prv_devices()` reports ICC(A,1), Lin's CCC, Bland–Altman bias, and 95% limits **for one derived metric at a time**, while retaining signal-source and sensor-site provenance. It does not create a global ECG/PPG interchangeability decision.
+- `scr_responsivity_sensitivity()` preserves the conventional SCR non-responder flag, estimates a Beta-Binomial posterior response probability, and retains low-reactive participants for model-based sensitivity analysis instead of imposing irreversible preprocessing deletion.
+- `physiology_validation_ladder()` separates acquisition QC, analytical QC, construct evidence, within-person evidence, and held-out-person generalization. Population/generalization claims require held-out-person validation to pass.
+- `ppg_topology_features()` is opt-in and experimental. It summarizes H0 persistence lifetimes from a delay embedding as a **structural waveform descriptor**, not a direct physiological surrogate, and carries a participant-grouped validation guardrail.
+
+These are published in immutable GitHub `v2.1.0`, and do not change the historical `v2.0.0` archive. The October 2026 synthetic acquisition-availability article is a subsequent source/documentation addition, not a new stable release or clinical validation.
+
+See the [Measurement accountability for Gazepoint physiology article](https://stefanosbalaskas.github.io/gpbiometrics/articles/measurement-accountability.html).
 
 ## Installation
 
-``` r
-# Install from the local package folder during development
-# install.packages("devtools")
-devtools::load_all()
+Install the exact published GitHub 2.1.0 release:
+
+```r
+install.packages("remotes")
+remotes::install_github("stefanosbalaskas/gpbiometrics", ref = "v2.1.0")
 ```
 
-After release, installation can use the package source or repository
-location selected by the maintainer.
+For current development sources, including October documentation changes:
+
+```r
+remotes::install_github("stefanosbalaskas/gpbiometrics")
+```
 
 ## Quick start
 
-``` r
+```r
 library(gpbiometrics)
 
 folder <- "path/to/gazepoint_exports"
-
-dat <- import_gazepoint_biometric_folder(folder)
-
-readiness <- run_gazepoint_biometrics_real_data_readiness(dat)
-
 workflow <- run_gazepoint_biometrics_workflow(
   path = folder,
   include_all_gaze = TRUE,
@@ -60,273 +62,68 @@ workflow <- run_gazepoint_biometrics_workflow(
   expected_sampling_rate_hz = 60
 )
 
-summary <- summarise_gazepoint_biometrics_workflow(workflow)
-summary
-```
-
-For private real data, keep source exports and generated smoke-test
-outputs outside the package repository.
-
-## Built-in synthetic kiosk demo
-
-`gpbiometrics` includes a public, fully synthetic Gazepoint-like demo
-dataset for examples, vignettes, and reproducible workflow checks. The
-dataset simulates a public-service touchscreen kiosk task and is not
-derived from real participants.
-
-The synthetic design contains 36 participants, four kiosk tasks per
-participant, 60 Hz sampling, and 69,120 rows. The task design crosses
-interface complexity (`simple` vs. `dense`) with feedback clarity
-(`clear` vs. `ambiguous`). The exports include gaze, AOI labels, pupil
-diameter, GSR/EDA, HR, IBI, pulse waveform, engagement dial, TTL
-markers, and task metadata.
-
-``` r
-demo_dir <- system.file(
-  "extdata",
-  "gazepoint_biometrics_kiosk_demo_exports",
-  package = "gpbiometrics"
-)
-
-workflow <- run_gazepoint_biometrics_workflow(
-  path = demo_dir,
-  include_all_gaze = TRUE,
-  include_fixations = FALSE,
-  include_other_csv = FALSE,
-  expected_sampling_rate_hz = 60
-)
-
 summarise_gazepoint_biometrics_workflow(workflow)
 ```
 
-The synthetic kiosk data are intended for package demonstration only.
-They should not be interpreted as real physiology, emotion, stress,
-cognition, health status, or diagnosis.
+For private real data, keep source exports and generated smoke-test outputs outside the package repository.
 
 ## Main workflow
 
-A typical workflow is:
-
-``` text
-Import exports
-  -> inspect schema and signal availability
-  -> audit quality, timing, TTL markers, and missingness
-  -> preprocess EDA / pulse / IBI / pupil channels
-  -> extract SCR, HRV, respiration, AOI, or multimodal features
-  -> create analysis-ready windows or model tables
-  -> export tables, plots, and report bundles
+```text
+Gazepoint / external exports
+  -> schema + signal availability audit
+  -> timing / TTL / missingness / quality checks
+  -> EDA / PPG / IBI / pupil / gaze preprocessing
+  -> fixation / AOI / event / multimodal alignment
+  -> physiological and process feature extraction
+  -> model-ready tables
+  -> plots + reports + reproducibility evidence
+  -> optional external-toolbox cross-checks
 ```
 
-The package is intentionally modular: users can run the full workflow or
-call individual helpers for a specific signal, window, or
-quality-control task.
+The package is intentionally modular: researchers can run a complete workflow or call individual helpers while keeping preprocessing and interpretation decisions explicit.
 
-## Core function map
+## Release validation
 
-| Task | Main helpers |
-|----|----|
-| Import Gazepoint biometric files | `import_gazepoint_biometrics()`, `import_gazepoint_biometric_folder()`, `import_gazepoint_data_summary()` |
-| Diagnose workflow readiness | `diagnose_gazepoint_biometrics_workflow()`, `run_gazepoint_biometrics_real_data_readiness()` |
-| Run full workflow | `run_gazepoint_biometrics_workflow()`, `summarise_gazepoint_biometrics_workflow()` |
-| Export report outputs | `create_gazepoint_biometrics_report()`, `export_gazepoint_biometrics_report_bundle()` |
-| Inspect package coverage | `create_gazepoint_biometrics_feature_inventory()`, `gpbiometrics_feature_inventory_table()` |
-| Plot report dashboard | `plot_gazepoint_biometric_report_dashboard()` |
+The `v2.0.0` release record reports:
 
-## EDA, GSR, and SCR tools
+- **3,515 package tests passed**;
+- **49 release-readiness tests passed**;
+- **40 interoperability-version tests passed**;
+- **55 private smoke-harness tests passed**;
+- `R CMD check`: **0 errors, 0 warnings, 0 notes**; and
+- pkgdown configuration: **no problems found**.
 
-`gpbiometrics` includes tools for EDA/GSR preprocessing, artifact
-checks, SCR detection, threshold sensitivity, baseline correction,
-response windows, multiverse checks, and report-ready summaries.
-
-Representative helpers include:
-
-``` r
-audit_gazepoint_gsr_units()
-standardise_gazepoint_adaptive_ema()
-classify_gazepoint_scr_intervals()
-flag_kleckner_eda_artifacts()
-run_gazepoint_scr_multiverse()
-extract_gazepoint_scr_recovery_times()
-correct_gazepoint_eda_temperature()
-```
-
-Specialised EDA helpers are also available for bilateral EDA asymmetry,
-skin-potential recordings, AC EDA admittance/susceptance, EDA-gram-style
-visualisation, cvxEDA/PsPM/Ledalab/cvxEDA-style bridges, and CTSI input
-preparation. These are optional method-specific helpers and should only
-be used when the required signal type is actually present.
-
-## Pulse, IBI, HR, HRV, and respiration tools
-
-The package supports pulse and heartbeat workflows, including IBI/HR
-summaries, HRV features, nonlinear descriptors, respiration proxies,
-point-process summaries, and advanced signal-processing bridges.
-
-Representative helpers include:
-
-``` r
-extract_gazepoint_hrv_features()
-summarise_gazepoint_hrv_features()
-prepare_gazepoint_rhrv_input()
-extract_gazepoint_hrv_nonlinear()
-extract_gazepoint_hrv_rqa()
-extract_gazepoint_hrv_geometric()
-extract_gazepoint_hrv_rcmse()
-extract_gazepoint_hrv_fuzzy_csi()
-model_gazepoint_hrv_ipfm()
-extract_gazepoint_beats_kmeans()
-```
-
-Respiration-related helpers include PPG-derived respiration, ECG-derived
-respiration PCA bridges, CEEMDAN-style respiration extraction, RSA
-proxies, and Kalman fusion of multiple respiration proxy streams. These
-outputs are signal-derived respiratory proxies, not replacements for
-direct respiratory-belt recordings unless externally validated.
-
-## Timing, TTL, windows, and multimodal alignment
-
-Gazepoint biometric exports are often used together with stimulus
-timing, TTL markers, AOIs, and event windows. `gpbiometrics` provides
-tools for alignment, chunking, and model-ready table creation.
-
-``` r
-extract_gazepoint_ttl_events()
-align_gazepoint_biometrics_to_ttl()
-chunk_gazepoint_biometrics()
-prepare_gazepoint_biometrics_lme_data()
-plot_gazepoint_multimodal_timeline()
-```
-
-## Quality control and reporting
-
-The package emphasises explicit quality-control outputs rather than
-silent deletion or hidden preprocessing. Readiness checks and report
-bundles help users document what was inspected, what was retained, and
-what requires caution.
-
-``` r
-run_gazepoint_biometrics_real_data_readiness()
-export_gazepoint_biometrics_report_bundle()
-create_gazepoint_biometrics_report_tables()
-plot_gazepoint_biometric_report_dashboard()
-create_gazepoint_preregistration_template()
-```
-
-## Advanced optional methods
-
-Advanced helpers are included for specialised workflows such as:
-
-- artifact SVM feature preparation;
-- optional autoencoder denoising bridges;
-- wavelet and adaptive smoothing;
-- entropy, RQA, FuzzyEn, RCMSE, and Lorenz/Poincare-style HRV
-  descriptors;
-- point-process summaries for EDA and heartbeat timing;
-- Granger-style cardiorespiratory directionality;
-- EDA-gram-style visualisation;
-- AC EDA, skin potential, and bilateral EDA modality support;
-- online design-optimisation decision support;
-- surrogate nonlinearity testing;
-- synthetic biometric signal simulation.
-
-These tools are intended for advanced users who understand the data
-requirements and assumptions of each method. Several functions are
-interoperability bridges or dependency-light approximations, not
-complete reimplementations of external modelling frameworks.
+The September 2026 additions are development functionality layered on top of this qualified release baseline.
 
 ## Interpretation guardrails
 
-Biometric signals require conservative interpretation.
+`gpbiometrics` treats biometric outputs as physiological descriptors, quality-control evidence, or analysis-ready measurements. It does not infer emotion, stress, cognition, preference, attention quality, health status, diagnosis, or another psychological/clinical state directly from EDA, HRV/PRV, PPG, pupil, gaze, or multimodal signals.
 
-- EDA/GSR/SCR features describe electrodermal activity and
-  arousal-related physiology; they do not directly identify emotion,
-  stress, preference, cognition, or diagnosis.
-- HR, IBI, HRV, PPG, and respiration-proxy features describe
-  cardiovascular or signal-derived dynamics; they do not directly
-  identify psychological or clinical states.
-- Pupil features are strongly affected by luminance and visual context;
-  luminance-adjusted residuals are not proof of cognitive-load-only
-  effects.
-- Eye-tracking or AOI timing features describe visual allocation and
-  timing; they do not directly prove attention quality, scrutiny, or
-  comprehension.
-- Advanced models, bridges, and automated statistics should be reviewed
-  against the experimental design before confirmatory use.
+Metric agreement does not imply sensor interchangeability; retention-first responsivity does not diagnose participant state; held-out prediction does not establish construct validity; and experimental topology features are not physiological surrogates without independent validation.
 
-## Feature inventory
+## Documentation
 
-The package includes a programmatic inventory of available functions.
-
-``` r
-inventory <- create_gazepoint_biometrics_feature_inventory()
-formatted_inventory <- format_gazepoint_biometrics_feature_inventory(inventory)
-inventory_summary <- summarise_gazepoint_biometrics_feature_inventory(formatted_inventory)
-
-inventory$overview
-inventory_summary$domain_summary
-head(formatted_inventory)
-```
-
-This is useful for checking which workflows are available and for
-documenting package coverage in reports or manuscripts.
-
-## Private real-data workflow
-
-For private Gazepoint exports, keep raw data outside the package
-repository.
-
-``` r
-private_folder <- "path/to/private_gazepoint_exports"
-private_output <- file.path(tempdir(), "gpbiometrics_real_check")
-
-workflow <- run_gazepoint_biometrics_workflow(
-  path = private_folder,
-  include_all_gaze = TRUE,
-  include_fixations = FALSE,
-  include_other_csv = FALSE,
-  expected_sampling_rate_hz = 60
-)
-
-summarise_gazepoint_biometrics_workflow(workflow)
-
-export_gazepoint_biometrics_report_bundle(
-  workflow,
-  output_dir = private_output
-)
-```
-
-Do not commit private Gazepoint exports or private smoke-test outputs.
-
-## Validation status
-
-Current local validation after the advanced development branches:
-
-``` text
-devtools::test()
-# FAIL 0 | WARN 0 | SKIP 0 | PASS 1649
-
-devtools::check()
-# 0 errors | 0 warnings | 0 notes
-```
-
-The recurring Quarto/TMPDIR message can appear during local checks. It
-is treated as harmless only when the final `R CMD check` summary reports
-0 errors, 0 warnings, and 0 notes.
+- [Article roadmap](https://stefanosbalaskas.github.io/gpbiometrics/articles/article-roadmap.html)
+- [EDA/GSR/SCR workflow](https://stefanosbalaskas.github.io/gpbiometrics/articles/eda-scr-workflow.html)
+- [PPG/HRV workflow](https://stefanosbalaskas.github.io/gpbiometrics/articles/ppg-hrv-workflow.html)
+- [Pupil QC workflow](https://stefanosbalaskas.github.io/gpbiometrics/articles/pupil-qc-workflow.html)
+- [Event alignment and AOI workflow](https://stefanosbalaskas.github.io/gpbiometrics/articles/event-alignment-aoi-workflow.html)
+- [MNE/EEG/LSL interoperability](https://stefanosbalaskas.github.io/gpbiometrics/articles/mne-eeg-lsl-workflow.html)
+- [Measurement accountability](https://stefanosbalaskas.github.io/gpbiometrics/articles/measurement-accountability.html)
+- [Complete function reference](https://stefanosbalaskas.github.io/gpbiometrics/reference/index.html)
 
 ## Citation
 
-If you use `gpbiometrics`, cite the package version, repository or
-archive DOI if available, and the specific Gazepoint hardware/software
-context used in your study. Also cite the original methodological
-sources for specialised analyses such as cvxEDA, Ledalab, PsPM, RHRV,
-entropy, point-process, or signal-decomposition methods when those
-helpers are used.
+For the installed package citation:
 
-If you use `gpbiometrics`, please cite the package with:
-
-``` r
+```r
 citation("gpbiometrics")
+packageVersion("gpbiometrics")
 ```
 
-The archived software release is available at DOI:
-`10.5281/zenodo.20836725`.
+The package paper is **“gpbiometrics: An R Package for Reproducible Analysis and Reporting of Gazepoint Biometrics Exports”**, *Signals* (2026), DOI [`10.3390/signals7050086`](https://doi.org/10.3390/signals7050086).
+
+## License
+
+MIT License.
